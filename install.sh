@@ -36,7 +36,13 @@ if [ ! -d vendor/x86recomp/.git ]; then
   git clone --branch liberty https://github.com/Awis13/x86recomp vendor/x86recomp
 fi
 git -C vendor/x86recomp fetch --quiet origin liberty
-git -C vendor/x86recomp checkout --quiet "$pin"
+# Until Awis13/x86recomp#26 is merged, the pin is that pull request rather
+# than a commit on liberty. After it lands, set X86RECOMP to the merged
+# commit and this fetch is unused.
+if ! git -C vendor/x86recomp cat-file -e "$pin^{commit}" 2>/dev/null; then
+  git -C vendor/x86recomp fetch --quiet origin refs/pull/26/head
+fi
+git -C vendor/x86recomp checkout --quiet --force "$pin"
 
 say "Lifter and runtime (first build)"
 cmake --preset release >/dev/null

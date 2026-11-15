@@ -48,7 +48,7 @@ For the iPad, the iPhone and the Apple TV, see [Install](#install).
 | **Screens** | any resolution, ultrawide included, field of view, full screen as a macOS Space with Game Mode | 1536×1152 to 2732×2048 (iPhone: half to all of its own screen), field of view |
 | **Launcher** | a window with all options before the game | a settings screen with all options and **Play** |
 | **Fixes built in** | about 100 fixes (high frame rate physics, cameras, timers, lights, mirrors, water), each a switch in the launcher | the same |
-| **Extras** | the launcher's Extras tab, off until you turn them on: the episodes (their radio songs kept to their own episode, on), turn indicators, pad icons, DualSense triggers and light bar, Spatial Audio (on), phone cheats, full damage | the same, in the settings screen's Extras section, but Spatial Audio |
+| **Extras** | the launcher's Extras tab, off until you turn them on: the episodes (their radio songs kept to their own episode, on), turn indicators, pad icons, DualSense triggers and light bar, Spatial Audio (on), phone cheats, full damage, local achievements | the same, in the settings screen's Extras section, but Spatial Audio |
 | **More options** | stun punch and executions on anyone, fast loading, continuing the last save, a mods folder, saves shared through iCloud Drive | the same |
 | **Controls** | keyboard and mouse, controllers | touch controls, controllers, keyboard |
 
@@ -436,11 +436,79 @@ libraries require the Windows game. Get mod data from its original
 distributor. Add mods before `install-ios.sh` to copy them to the iPad,
 iPhone or Apple TV.
 
+## Local achievements
+
+The PC game reports an achievement through Games for Windows Live
+(`XUserWriteAchievements`, ordinal 5278). This build keeps that on the
+machine. A new id is appended to `~/Library/Application Support/gtaiv/achievements.json`
+with the time, and a toast is drawn for a few seconds with a short chime.
+Nothing is sent anywhere. Save files are not read or written.
+
+Achievements already earned in a save from before this feature are not
+filled in. The game does not ask Live for those again, and the save's own
+statistics were not used: there is no checked layout for them here.
+
+The names, descriptions and points are the public GFWL set for IV (1000G),
+The Lost and Damned (250G) and The Ballad of Gay Tony (250G). Sources are
+cited in `src/achievements.cpp`. An id that is not in that table is still
+stored and shown as "Achievement N". On PC the three games share one id
+list (1–50, 51–55, 56–65), so one file holds all of them.
+
+**Achievements (local)** is on the launcher's Extras tab, and in the Extras
+section on the iPad, iPhone and Apple TV. It is off until you turn it on,
+like the other Extras. Off, writes are ignored the way the port did before.
+The **Achievements** tab (on the iPad and iPhone, the Achievements row)
+lists all 65, grouped into GTA IV, The Lost and Damned and The Ballad of
+Gay Tony, with the description, points, locked or unlocked, and the unlock
+time. Each game shows how many are unlocked and the gamerscore so far.
+All, Unlocked and Locked filter the list, which refreshes when
+`achievements.json` changes. Reset asks first and clears only that file.
+
+**Achievement style** on that tab is `classic` (a dark capsule), `silver`,
+`minimal` (flat), `glass` (translucent), `gold`, `crest` (top right) or
+`card` (bottom right). The preview is the resting toast. The launcher
+passes it as `GTAIV_ACHIEVEMENT_STYLE`. **Achievement position** on the
+same tab (and on the iPhone and iPad achievements screen) is `default`,
+which keeps each style's own corner, or `top_left`, `top_right`,
+`bottom_left`, `bottom_right`, `top` or `bottom`. The launcher passes it
+as `GTAIV_ACHIEVEMENT_POSITION`.
+
+`GTAIV_ACHIEVEMENT_TEST` shows one toast and does not record it. A number
+is an achievement id (`1`, `40`). A style name (`silver`, `crest`, `card`)
+previews that style with Off The Boat. It waits until a few seconds after
+the first scene, so the loading screen does not use it up. Lines starting
+`achievement:` and `achievements:` go to stderr, the same place as
+`gfx: first scene` (`~/Library/Logs/gtaiv.log` when the launcher started
+the game). From a Terminal, set `GTAIV_GFX=metal` and
+`GTAIV_ACHIEVEMENTS=1` as well: without Metal the game uses the slower GPU
+path, and with the option off nothing is recorded.
+
+```bash
+GTAIV_GFX=metal GTAIV_ACHIEVEMENTS=1 GTAIV_ACHIEVEMENT_TEST=classic \
+  "/Applications/Liberty Pro Max.app/Contents/MacOS/gtaiv" \
+  --no-launcher --game-dir "/path/to/Grand Theft Auto IV"
+```
+
+The same command with `silver`, `minimal`, `glass`, `gold`, `crest` or
+`card`.
+
+The toast is drawn in the Metal present, on the Mac and on iOS. The glass
+style is a translucent fill, not a live blur of the frame behind it.
+
+The runtime hook is the commit in `X86RECOMP`
+(`3f63a13`, [x86recomp pull request 26](https://github.com/Awis13/x86recomp/pull/26)).
+`install.sh` clones `Awis13/x86recomp` and, until that pull request is
+merged, fetches `refs/pull/26/head` so the pin can be checked out. After it
+lands, set `X86RECOMP` to the merged commit on `liberty` and drop that
+fetch. The port then calls `recomp::SetAchievementHandler` and
+`recomp::SetPresentOverlay`. Saves, settings and `achievements.json` stay
+in `~/Library/Application Support/gtaiv`, not in the app.
+
 ## Fixes and options
 
 Apple TV now opens a remote-friendly launcher with Game, Graphics, Fixes and Extras tabs. Its existing settings persist between launches; the title and Play button stay fixed while tabs change. Compile Shaders is the last Game option. It prepares pipelines recorded by earlier runs, shows shader-function and pipeline progress separately, and supports cancellation with saved work retained. Play stays locked until compilation and archive writes finish. A ready cache disables the action; an empty cache asks you to play first. Previously unseen pipelines may still compile during gameplay. Metal HUD support is enabled only when Performance overlay is on; enabling it after cache inspection may require relaunching the app.
 
-The Mac's launcher has three tabs. **General**: the game folder, full screen
+The Mac's launcher has four tabs. **General**: the game folder, full screen
 or a window (on a display with a notch, also the whole screen), vertical sync,
 a frame limit (off, 30, 60 or 120 fps), anti-aliasing (TAA, SMAA, MetalFX)
 with the MetalFX resolution and sharpening, the console gamma (off, the
@@ -450,7 +518,8 @@ mods (**Open Mods Folder**) and the saves' folder (**Open Saves Folder**).
 **Extras**: this port's own additions, the episodes, turn indicators, pad
 icons, the DualSense's triggers and light bar, phone cheats and full damage,
 each off until you turn it on, and the episodes' radio songs kept to their
-own episode and Spatial Audio, on.
+own episode and Spatial Audio, on. Local achievements are off until you
+turn them on. The list and the toast style are on the **Achievements** tab.
 **Advanced**: shadow and reflection resolution, field of view, fast loading,
 **Combat** (stun punch and executions on anyone), then every fix below, each
 a switch. Most fixes follow FusionFix's and ZolikaPatch's (by what they do;
@@ -528,7 +597,7 @@ Audio in Control Center) and have no switch for it.
 <summary>All fixes and options</summary>
 
 <!-- fixes:begin -->
-107 switches in the launcher (Advanced and Extras tabs; the iPad and iPhone have them on their settings screen, and Apple TV has Fixes and Extras tabs). Each one is also an environment variable, `GTAIV_` and the name in capitals in `src/launcher_options.h`. The shader choices there, motion blur among them, are not listed: no launcher shows them, as the extended shaders they belong to are not finished. The launcher sets them to their defaults too; another value takes effect only in a game started without it (see If something goes wrong).
+108 switches in the launcher (Advanced and Extras tabs; the iPad and iPhone have them on their settings screen, and Apple TV has Fixes and Extras tabs). Each one is also an environment variable, `GTAIV_` and the name in capitals in `src/launcher_options.h`. The shader choices there, motion blur among them, are not listed: no launcher shows them, as the extended shaders they belong to are not finished. The launcher sets them to their defaults too; another value takes effect only in a game started without it (see If something goes wrong).
 
 #### High frame rates
 
@@ -687,6 +756,7 @@ This port's own additions, on the launcher's Extras tab (a section of their own 
 | Spatial Audio: the game's 5.1 sound around your head, with head tracking on AirPods | on |
 | Phone cheats: beta gloves (458-555-0100), beta hair (288-555-0100) | off |
 | Full damage: the player takes bullet damage ×3, explosion, fire and thrown object damage ×1.5 | off |
+| Achievements (local) | off |
 
 <!-- fixes:end -->
 
@@ -715,6 +785,12 @@ keyboard lighting, graphics API choice and plugin loaders have nothing to do.
   3440×1440 on an M3 Pro and less in subway stations; short hitches while new
   parts of the city enter the traced scene; not on the iPad, iPhone or Apple TV.
 - A few seconds of stutter right after loading, while the city streams in.
+- Without `GTAIV_GFX=metal` the game uses the generic SDL_GPU renderer. On
+  an Apple GPU that renderer used to abort the first time a shader wrote
+  depth with no depth buffer bound (`depthAttachmentPixelFormat is not
+  valid and shader writes to depth`). The Metal renderer already dropped
+  that write; the SDL_GPU path does too now. The launcher still selects
+  Metal.
 - Multiplayer and paid features are not available and not planned.
 
 ## Build by hand
@@ -722,7 +798,13 @@ keyboard lighting, graphics API choice and plugin loaders have nothing to do.
 ```bash
 brew install cmake ninja sdl3 ffmpeg llvm@22 glslang spirv-cross python
 git clone --branch liberty https://github.com/Awis13/x86recomp vendor/x86recomp
-git -C vendor/x86recomp checkout "$(cut -d' ' -f2 X86RECOMP)"
+git -C vendor/x86recomp fetch origin liberty
+# Until https://github.com/Awis13/x86recomp/pull/26 is merged, the pin is that pull request.
+pin=$(cut -d' ' -f2 X86RECOMP)
+if ! git -C vendor/x86recomp cat-file -e "$pin^{commit}" 2>/dev/null; then
+  git -C vendor/x86recomp fetch origin refs/pull/26/head
+fi
+git -C vendor/x86recomp checkout "$pin"
 export GTAIV_GAME_DIR="/path/to/Grand Theft Auto IV"
 
 cmake --preset release && cmake --build --preset release   # the lifter and runtime
@@ -773,7 +855,12 @@ Like everything in `out/`, none of it is in the repository.
   `src/launcher_options.h` the options they share.
 - The Metal renderer, audio and Windows layer live in x86recomp, on the
   [`liberty`](https://github.com/Awis13/x86recomp/tree/liberty) branch pinned
-  in `X86RECOMP`.
+  in `X86RECOMP`. The pin is
+  [pull request 26](https://github.com/Awis13/x86recomp/pull/26) until that
+  lands; `install.sh` fetches `refs/pull/26/head` from `Awis13/x86recomp`
+  when the pin is not on `liberty` yet. The port registers
+  `recomp::SetAchievementHandler` and `recomp::SetPresentOverlay`. The list,
+  the JSON file and the toast text are `src/achievements.cpp`.
 
 ### Speed
 
