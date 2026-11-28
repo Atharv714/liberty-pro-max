@@ -1,4 +1,4 @@
-"""tools/fixes_table.py: the launcher's options as the README lists them."""
+"""tools/fixes_table.py: the launcher's options as docs/fixes-and-options.md lists them."""
 import importlib.util
 from pathlib import Path
 import re
@@ -77,7 +77,7 @@ class ReadmeTests(unittest.TestCase):
     def test_readme_matches_the_options(self):
         root = Path(__file__).resolve().parents[1]
         lines = fixes_table.table(*fixes_table.parse((root / 'src/launcher_options.h').read_text()))
-        readme = (root / 'README.md').read_text()
+        readme = (root / 'docs' / 'fixes-and-options.md').read_text()
         a = readme.index('<!-- fixes:begin -->') + len('<!-- fixes:begin -->')
         b = readme.index('<!-- fixes:end -->')
         self.assertEqual(readme[a:b], '\n' + '\n'.join(lines) + '\n')
