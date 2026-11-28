@@ -91,6 +91,11 @@ mv $kit "$b/Contents/Resources/kit"
 # notarization: NOTARY_PROFILE, a notarytool keychain profile); default ad hoc.
 # (The hardened runtime only with a Developer ID: it makes the lifter refuse
 # the runtime's dylibs unless they carry the same team, which ad hoc has not.)
+# Extended attributes (com.apple.provenance, quarantine) off first: ditto
+# would store them as AppleDouble "._" files, and an unzipper other than
+# Archive Utility leaves "._Contents" in a bundle's root, which codesign then
+# refuses on the player's Mac ("unsealed contents present in the bundle root").
+xattr -cr "$b"
 sign=${SIGN_ID:--}
 [[ $sign == - ]] && opts=(--timestamp=none) || opts=(--timestamp --options runtime)
 codesign --force $opts --sign "$sign" "$b/Contents/Resources/7zz"
@@ -99,11 +104,18 @@ find "$b/Contents/Resources/kit" -type f -print0 | while IFS= read -r -d '' f; d
 done
 codesign --force $opts --sign "$sign" "$b"
 codesign --verify --strict "$b"
-(cd $outdir && ditto -c -k --keepParent "Liberty Pro Max Builder.app" "Liberty Pro Max Builder.zip")
+zipapp() {
+  (cd $outdir && rm -f "Liberty Pro Max Builder.zip" &&
+   ditto -c -k --norsrc --noextattr --keepParent "Liberty Pro Max Builder.app" "Liberty Pro Max Builder.zip")
+  if unzip -Z1 "$outdir/Liberty Pro Max Builder.zip" | grep -qE '(^|/)\._'; then
+    echo "builder: AppleDouble files in the zip" >&2
+    exit 1
+  fi
+}
+zipapp
 if [[ -n ${NOTARY_PROFILE:-} ]]; then
   xcrun notarytool submit "$outdir/Liberty Pro Max Builder.zip" --keychain-profile $NOTARY_PROFILE --wait
   xcrun stapler staple "$b"
-  (cd $outdir && rm -f "Liberty Pro Max Builder.zip" &&
-   ditto -c -k --keepParent "Liberty Pro Max Builder.app" "Liberty Pro Max Builder.zip")
+  zipapp
 fi
 echo "builder: $outdir/Liberty Pro Max Builder.zip ($(du -sh "$outdir/Liberty Pro Max Builder.zip" | cut -f1))"
