@@ -12,4 +12,4 @@
   3440×1440 on an M3 Pro and less in subway stations; short hitches while new
   parts of the city enter the traced scene; not on the iPad, iPhone or Apple TV.
 - A few seconds of stutter right after loading, while the city streams in.
-- Multiplayer and paid features are not available and not planned.
+- Multiplayer is not available yet. Paid features are not available and not planned.
