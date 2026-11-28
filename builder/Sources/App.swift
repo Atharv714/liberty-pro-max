@@ -111,7 +111,7 @@ struct ContentView: View {
         .font(.callout)
       Link("Download Rockstar's GTA IV Patch 8 installer", destination: GameInput.patchURL)
       if GameInput.extractor == nil {
-        Text("Install 7-Zip in Terminal with `brew install sevenzip`, then choose the installer.")
+        Text(GameInput.missingExtractorMessage)
           .font(.callout)
       }
       DropZone(text: engine.patch?.lastPathComponent ?? "Drop the Patch 8 installer here",

@@ -85,7 +85,7 @@ final class Engine: ObservableObject {
     await e.checkTools()
     guard e.canBuild else {
       if e.needsPatch && e.patch == nil { print("Supply --patch PATCH_8_INSTALLER.") }
-      if e.needsPatch && GameInput.extractor == nil { print("Run brew install sevenzip.") }
+      if e.needsPatch && GameInput.extractor == nil { print(GameInput.missingExtractorMessage) }
       if case .bad(let message) = e.radioCheck { print(message) }
       print("not ready: game \(e.game), tools \(e.tools)")
       return 2

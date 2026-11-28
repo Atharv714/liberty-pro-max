@@ -84,6 +84,7 @@ DEVELOPER_DIR=$dev xcrun swiftc -O -warnings-as-errors -parse-as-library \
   -target arm64-apple-macos14.0 -swift-version 5 \
   builder/Sources/*.swift -o "$b/Contents/MacOS/Builder"
 cp builder/Info.plist "$b/Contents/Info.plist"
+builder/bundle_7zz.sh "$b/Contents/Resources"
 cp -R builder/RadioResources "$kit/radio"
 mv $kit "$b/Contents/Resources/kit"
 # SIGN_ID: a Developer ID Application identity (timestamped, for
@@ -92,6 +93,7 @@ mv $kit "$b/Contents/Resources/kit"
 # the runtime's dylibs unless they carry the same team, which ad hoc has not.)
 sign=${SIGN_ID:--}
 [[ $sign == - ]] && opts=(--timestamp=none) || opts=(--timestamp --options runtime)
+codesign --force $opts --sign "$sign" "$b/Contents/Resources/7zz"
 find "$b/Contents/Resources/kit" -type f -print0 | while IFS= read -r -d '' f; do
   file -b "$f" | grep -q '^Mach-O' && codesign --force $opts --sign "$sign" "$f"
 done

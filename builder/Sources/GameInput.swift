@@ -11,11 +11,13 @@ struct GameInput: Sendable {
   private static let patchSize = 132_317_817
   private static let patchDigest =
     "0e12b0cc45b9716fabd9b48305cf93329044dc977684d358a1e4b8fbf7356219"
+  static let missingExtractorMessage =
+    "This copy of the Builder is missing its bundled 7-Zip. Download a fresh copy of the Builder."
 
   static var extractor: String? {
-    ["/opt/homebrew/bin/7zz", "/usr/local/bin/7zz"].first {
-      FileManager.default.isExecutableFile(atPath: $0)
-    }
+    guard let path = Bundle.main.resourceURL?.appendingPathComponent("7zz").path,
+          FileManager.default.isExecutableFile(atPath: path) else { return nil }
+    return path
   }
 
   static func inspect(_ selection: URL) throws -> GameInput {
@@ -68,7 +70,7 @@ struct GameInput: Sendable {
     }
     guard let patch else { throw Failure("Choose Rockstar's Patch 8 installer.") }
     guard let extractor = Self.extractor else {
-      throw Failure("Install 7-Zip with brew install sevenzip, then retry.")
+      throw Failure(Self.missingExtractorMessage)
     }
     return try await Self.extractPatch(patch, using: extractor, staging: staging)
   }

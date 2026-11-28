@@ -25,7 +25,13 @@ struct GameInputCheck {
     let input = try GameInput.inspect(root)
     try require(input.needsPatch, "Complete Edition requires Patch 8")
     print("PASS: malformed executables rejected and Complete Edition version read from PE resources")
-    guard let patch = paths.first else { return }
+    guard let patch = paths.first else {
+      try require(GameInput.extractor == nil, "The check uses no system copy of 7-Zip")
+      return
+    }
+    let resources = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources")
+    try require(GameInput.extractor == resources.appendingPathComponent("7zz").path,
+                "Patch 8 uses the bundled 7-Zip")
     if paths.count == 2 {
       let selected = try GameInput.inspect(paths[1])
       let selectedExe = selected.folder.appendingPathComponent("GTAIV.exe")

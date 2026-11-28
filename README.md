@@ -19,6 +19,9 @@ Expect rough edges, and please report what you find in the
 
 ## Quick start
 
+The Builder includes 7-Zip and can install Apple's Command Line Tools from
+its window. Homebrew and Terminal are optional.
+
 1. Download **Liberty Pro Max Builder** from the
    [releases](https://github.com/Awis13/liberty-pro-max/releases) and open it.
    It is not signed by Apple: the first time, go to System Settings, Privacy &
@@ -70,10 +73,10 @@ iPad's touch controls are there too, but small on a phone).
     -username <your Steam name> -dir GTAIV-1.0.8.0
   shasum -a 256 GTAIV-1.0.8.0/GTAIV/GTAIV.exe   # must match the SHA-256 above
   ```
-- **A Mac with Apple silicon** (M1 or newer), macOS 15 or newer, with the
-  **Xcode Command Line Tools** (`xcode-select --install`) and
-  [Homebrew](https://brew.sh); about 6 GB free for the build. The Mac builds
-  every version.
+- **A Mac with Apple silicon** (M1 or newer), macOS 15 or newer, with
+  **Apple's Command Line Tools** and about 6 GB free for the build.
+  The Mac builds every version. The [Terminal build](#mac-from-the-terminal)
+  uses Homebrew.
 - **For the iPad**, also:
   - an iPad with an M-series chip, iPadOS 17 or newer, in Developer Mode and
     connected to the Mac by cable, with about 16 GB free;
@@ -95,9 +98,10 @@ iPad's touch controls are there too, but small on a phone).
 
 ### Mac, with the Builder
 
-See [Quick start](#quick-start). The Builder carries the runtime, libraries
-and translator. It uses Apple's compiler. Run `builder/make_builder.sh` to
-package the Builder from source.
+See [Quick start](#quick-start). The Builder carries the runtime, libraries,
+translator and 7-Zip. It uses Apple's compiler. Run `builder/make_builder.sh`
+to package the Builder from source.
+[7-Zip 26.06 source](https://github.com/ip7z/7zip/releases/tag/26.06)
 
 Run `builder/check_builder.sh` on macOS with Apple's Command Line Tools
 to check Complete Edition detection, rejection of malformed executables,
@@ -106,18 +110,15 @@ The checks use test data in place of game files and radio archives.
 
 #### Complete Edition with the Builder
 
-1. Install [7-Zip](https://www.7-zip.org/) with
-   `brew install sevenzip`, or put the standalone `7zz` in `/usr/local/bin`.
-   A game folder that already has Rockstar's 1.0.8.0 executable can skip
-   this step.
-2. Drop the Complete Edition folder on the Builder. Use the folder that
+1. Drop the Complete Edition folder on the Builder. Use the folder that
    contains `GTAIV.exe`, or its parent if it contains a `GTAIV` subfolder.
-3. Click **Download Rockstar's GTA IV Patch 8 installer**. Choose the
+2. Click **Download Rockstar's GTA IV Patch 8 installer**. Choose the
    downloaded `GTA_IV_EFIGS_PATCH_8.exe` in the Builder.
    [Rockstar Patch 8 notes](https://support.rockstargames.com/articles/4DH92vTMXDygNI5nFQGoy6/grand-theft-auto-iv-patch-8-title-update-notes-pc-only)
-4. Choose the optional radio settings before you click **Build Liberty Pro Max**.
-   The Builder verifies the installer and writes the verified executable to
-   a temporary folder. The launcher reads your Complete Edition game data.
+3. Choose the optional radio settings before you click **Build Liberty Pro Max**.
+   The Builder verifies the installer and uses its bundled 7-Zip to extract
+   `GTAIV.exe` 1.0.8.0 to a temporary folder. The launcher reads your
+   Complete Edition game data.
 
 To play an episode, enable **Episodes** in the launcher's **Extras**. The
 game uses the 1.0.8.0 save format. See [Saves from elsewhere](#saves-from-elsewhere)
@@ -152,15 +153,17 @@ the radio mod. [Original project and credits](https://downgraders.rockstarvision
 ### Mac, from the Terminal
 
 If your game is the Complete Edition, duplicate the game folder in Finder
-first. Extract the executable from Rockstar's Patch 8 installer. Use
-`7zz` from the [Builder steps](#complete-edition-with-the-builder).
+first. Extract the executable from Rockstar's Patch 8 installer. The command
+below uses the copy of `7zz` inside the Builder app. Set the path to match
+where you downloaded or moved the Builder.
 
 ```sh
 (
   set -e
   tmp=$(mktemp -d)
   trap 'rm -rf "$tmp"' EXIT
-  7zz x -so -bsp0 -- "/path/to/GTA_IV_EFIGS_PATCH_8.exe" '$0/GTAIV.exe' > "$tmp/GTAIV.exe"
+  "/path/to/Liberty Pro Max Builder.app/Contents/Resources/7zz" \
+    x -so -bsp0 -- "/path/to/GTA_IV_EFIGS_PATCH_8.exe" '$0/GTAIV.exe' > "$tmp/GTAIV.exe"
   cd "$tmp"
   printf '%s  GTAIV.exe\n' \
     3d90e7c516fa450ca002e5031e62c0f66b404590f33e6cc9793b0da4fffbfd0f | shasum -a 256 -c
