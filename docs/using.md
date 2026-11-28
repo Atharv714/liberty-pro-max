@@ -169,3 +169,71 @@ Liberty Pro Max loads mod data files. Windows `.asi` plugins and `.dll`
 libraries require the Windows game. Get mod data from its original
 distributor. Add mods before `install-ios.sh` to copy them to the iPad,
 iPhone or Apple TV.
+
+## Local achievements
+
+The PC game reports an achievement through Games for Windows Live
+(`XUserWriteAchievements`, ordinal 5278). This build keeps that on the
+machine. A new id is appended to `~/Library/Application Support/gtaiv/achievements.json`
+with the time, and a toast is drawn for a few seconds with a short chime.
+Nothing is sent anywhere. Save files are not read or written.
+
+Achievements already earned in a save from before this feature are not
+filled in. The game does not ask Live for those again, and the save's own
+statistics were not used: there is no checked layout for them here.
+
+The names, descriptions and points are the public GFWL set for IV (1000G),
+The Lost and Damned (250G) and The Ballad of Gay Tony (250G). Sources are
+cited in `src/achievements.cpp`. An id that is not in that table is still
+stored and shown as "Achievement N". On PC the three games share one id
+list (1–50, 51–55, 56–65), so one file holds all of them.
+
+**Achievements (local)** is on the launcher's Extras tab, and in the Extras
+section on the iPad, iPhone and Apple TV. It is off until you turn it on,
+like the other Extras. Off, writes are ignored the way the port did before.
+The **Achievements** tab (on the iPad and iPhone, the Achievements row)
+lists all 65, grouped into GTA IV, The Lost and Damned and The Ballad of
+Gay Tony, with the description, points, locked or unlocked, and the unlock
+time. Each game shows how many are unlocked and the gamerscore so far.
+All, Unlocked and Locked filter the list, which refreshes when
+`achievements.json` changes. Reset asks first and clears only that file.
+
+**Achievement style** on that tab is `classic` (a dark capsule), `silver`,
+`minimal` (flat), `glass` (translucent), `gold`, `crest` (top right) or
+`card` (bottom right). The preview is the resting toast. The launcher
+passes it as `GTAIV_ACHIEVEMENT_STYLE`. **Achievement position** on the
+same tab (and on the iPhone and iPad achievements screen) is `default`,
+which keeps each style's own corner, or `top_left`, `top_right`,
+`bottom_left`, `bottom_right`, `top` or `bottom`. The launcher passes it
+as `GTAIV_ACHIEVEMENT_POSITION`.
+
+`GTAIV_ACHIEVEMENT_TEST` shows one toast and does not record it. A number
+is an achievement id (`1`, `40`). A style name (`silver`, `crest`, `card`)
+previews that style with Off The Boat. It waits until a few seconds after
+the first scene, so the loading screen does not use it up. Lines starting
+`achievement:` and `achievements:` go to stderr, the same place as
+`gfx: first scene` (`~/Library/Logs/gtaiv.log` when the launcher started
+the game). From a Terminal, set `GTAIV_GFX=metal` and
+`GTAIV_ACHIEVEMENTS=1` as well: without Metal the game uses the slower GPU
+path, and with the option off nothing is recorded.
+
+```bash
+GTAIV_GFX=metal GTAIV_ACHIEVEMENTS=1 GTAIV_ACHIEVEMENT_TEST=classic \
+  "/Applications/Liberty Pro Max.app/Contents/MacOS/gtaiv" \
+  --no-launcher --game-dir "/path/to/Grand Theft Auto IV"
+```
+
+The same command with `silver`, `minimal`, `glass`, `gold`, `crest` or
+`card`.
+
+The toast is drawn in the Metal present, on the Mac and on iOS. The glass
+style is a translucent fill, not a live blur of the frame behind it.
+
+The runtime hook is the commit in `X86RECOMP`
+(`3f63a13`, [x86recomp pull request 26](https://github.com/Awis13/x86recomp/pull/26)).
+`install.sh` clones `Awis13/x86recomp` and, until that pull request is
+merged, fetches `refs/pull/26/head` so the pin can be checked out. After it
+lands, set `X86RECOMP` to the merged commit on `liberty` and drop that
+fetch. The port then calls `recomp::SetAchievementHandler` and
+`recomp::SetPresentOverlay`. Saves, settings and `achievements.json` stay
+in `~/Library/Application Support/gtaiv`, not in the app.

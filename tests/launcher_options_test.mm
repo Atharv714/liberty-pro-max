@@ -30,11 +30,11 @@ const Fix* Find(NSString* key) {
 
 // The iPad's and iPhone's Extras, in the order shown: off, but the
 // episodes' own radio songs. Spatial Audio is an extra of the Mac's only,
-// on by default.
+// on by default. Local achievements are off until turned on.
 void TestExtras() {
   NSArray<NSString*>* want = @[
     @"Episodes", @"EpisodeRadioOwn", @"TurnIndicators", @"TurnIndicatorsManual", @"RouteIndicators", @"PadIcons",
-    @"PadFeedback", @"PhoneCheats", @"PlayerFullDamage"
+    @"PadFeedback", @"PhoneCheats", @"PlayerFullDamage", @"Achievements"
   ];
   const Fix* spatial = Find(@"SpatialAudio");
   EXPECT(spatial && spatial->extra && spatial->on && !spatial->hidden);

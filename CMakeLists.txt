@@ -62,6 +62,12 @@ if(TARGET gtaiv_lifted)
   # The game's hot functions translated to C++ by tools/x86n.py from the
   # player's GTAIV.exe (tools/lift.sh writes them to generated/native/).
   target_include_directories(gtaiv PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/generated")
+  target_sources(gtaiv PRIVATE src/achievements.cpp src/achievement_runtime.cpp)
+  if(APPLE)
+    target_sources(gtaiv PRIVATE src/achievement_overlay.mm)
+    target_link_libraries(gtaiv PRIVATE
+      "-framework CoreText" "-framework CoreGraphics" "-framework AudioToolbox")
+  endif()
   target_link_libraries(gtaiv PRIVATE recomp_runtime recomp_dsound recomp_bink
                         recomp_dinput8 recomp_xinput recomp_d3d9 recomp_xlive
                         recomp_dbghelp recomp_wmvcore
@@ -174,6 +180,13 @@ if(GTAIV_TESTS AND NOT RECOMP_IOS)
   add_executable(gtaiv_spatial_audio_test tests/spatial_audio_test.cpp)
   target_include_directories(gtaiv_spatial_audio_test PRIVATE src)
   add_test(NAME spatial_audio COMMAND gtaiv_spatial_audio_test)
+  add_executable(gtaiv_achievements_test tests/achievements_test.cpp src/achievements.cpp)
+  target_include_directories(gtaiv_achievements_test PRIVATE src)
+  target_compile_features(gtaiv_achievements_test PRIVATE cxx_std_20)
+  if(NOT MSVC)
+    target_compile_options(gtaiv_achievements_test PRIVATE -Wall -Wextra)
+  endif()
+  add_test(NAME achievements COMMAND gtaiv_achievements_test)
   add_executable(gtaiv_episode_files_test tests/episode_files_test.cpp)
   target_include_directories(gtaiv_episode_files_test PRIVATE src)
   add_test(NAME episode_files COMMAND gtaiv_episode_files_test)
