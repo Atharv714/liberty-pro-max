@@ -80,6 +80,8 @@ std::string UpdateFolderRedirect(const std::string& guest_path);
 bool GtaivDepthPlanes(float* near_plane, float* far_plane);
 // pad_feedback.cpp: a DualSense's triggers freed as the game exits.
 void GtaivPadFeedbackExit();
+// bloom_menu.cpp: the Display row when the player gives control to the game.
+std::string BloomMenuRedirect(const std::string& guest_path, const std::string& redirected);
 }  // namespace recomp::gen
 
 // shadows_lights.cpp: the game's own wrong shader bytecode corrected; the
@@ -100,6 +102,7 @@ namespace {
 std::string ReadRedirect(const std::string& guest_path) {
   std::string r = GtaivModsRedirect(guest_path);
   if (r.empty()) r = recomp::gen::UpdateFolderRedirect(guest_path);
+  if (auto menu = recomp::gen::BloomMenuRedirect(guest_path, r); !menu.empty()) return menu;
   return r;
 }
 

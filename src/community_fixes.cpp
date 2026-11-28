@@ -610,8 +610,8 @@ void hook_00A89930(Ctx& c) {
 // And its colour filter with ray tracing (GTAIV_COLOUR_FILTER=natural, the
 // default while rays are traced; game: as the game has it, the default
 // without them): colour_filter.h, the colour correction only.
+bool GtaivBloomEnabled();  // bloom_menu.cpp
 void hook_00A3B995(Ctx& c) {
-  static const bool bloom = OptionOn("GTAIV_BLOOM", true);
   static const bool dof = OptionOn("GTAIV_DEPTH_OF_FIELD", true);
   // (Natural only with ray tracing, whose picture it was made for; without
   // it the game's own, as before. GTAIV_COLOUR_FILTER=natural|game says
@@ -630,7 +630,7 @@ void hook_00A3B995(Ctx& c) {
     cf::Natural(&l);
     for (uint32_t k = 0; k < 3; k++) Wr32(column(cf::kColourCorrect + k), uint32_t(l.cc[k]));
   }
-  if (!bloom) WrF32(column(38), 0.0f);
+  if (!GtaivBloomEnabled()) WrF32(column(38), 0.0f);
   if (!dof) {
     WrF32(column(123), 0.0f);
     WrF32(column(124), 0.0f);

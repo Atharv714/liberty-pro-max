@@ -90,6 +90,20 @@ inline NSInteger AchievementPositionIndex(NSString* key) {
   return i == NSNotFound ? 0 : NSInteger(i);
 }
 
+// Keep the existing Bloom checkbox value for users upgrading the launcher.
+NSString* const kBloomKey = @"Bloom";
+NSString* const kBloomInGameKey = @"BloomInGame";
+
+inline NSInteger BloomSelection(NSUserDefaults* d) {
+  if ([d boolForKey:kBloomInGameKey]) return 2;
+  return [d boolForKey:kBloomKey] ? 1 : 0;
+}
+
+inline void ApplyBloomOwner(NSUserDefaults* d) {
+  if ([d boolForKey:kBloomInGameKey]) setenv("GTAIV_BLOOM_OWNER", "menu", 1);
+  else unsetenv("GTAIV_BLOOM_OWNER");
+}
+
 // Advanced, the community's fixes (community_fixes.cpp, widescreen.cpp):
 // each a checkbox, on unless the player turns it off. Extras, the port's
 // own additions: a tab (Mac) and a section (iPad, iPhone) of their own,
