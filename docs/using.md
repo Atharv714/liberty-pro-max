@@ -237,5 +237,3 @@ lands, set `X86RECOMP` to the merged commit on `liberty` and drop that
 fetch. The port then calls `recomp::SetAchievementHandler` and
 `recomp::SetPresentOverlay`. Saves, settings and `achievements.json` stay
 in `~/Library/Application Support/gtaiv`, not in the app.
-
-The Mac's launcher has four tabs. **General**: the game folder, full screen
