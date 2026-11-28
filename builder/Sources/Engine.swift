@@ -271,7 +271,11 @@ final class Engine: ObservableObject {
       try? fm.removeItem(at: exe)
       try fm.copyItem(at: work.appendingPathComponent("gtaiv"), to: exe)
     }.value
-    _ = await Run.run("/usr/bin/xattr", ["-dr", "com.apple.quarantine", staged.path])
+    // AppleDouble "._" files (a Builder zip opened with an unzipper other than
+    // Archive Utility, or an older release) are unsealed contents to codesign,
+    // and extended attributes go too, quarantine with them.
+    _ = await Run.run("/usr/bin/find", [staged.path, "-name", "._*", "-delete"])
+    _ = await Run.run("/usr/bin/xattr", ["-cr", staged.path])
     let fw = staged.appendingPathComponent("Contents/Frameworks")
     for d in (try? FileManager.default.contentsOfDirectory(atPath: fw.path)) ?? [] where d.hasSuffix(".dylib") {
       _ = await Run.run("/usr/bin/codesign", ["--force", "--sign", "-", fw.appendingPathComponent(d).path])
