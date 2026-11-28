@@ -329,7 +329,9 @@ final class Engine: ObservableObject {
       try? fm.removeItem(at: exe)
       try fm.copyItem(at: work.appendingPathComponent("gtaiv"), to: exe)
       if let fusionData {
-        try fm.moveItem(at: fusionData, to: staged.appendingPathComponent("Contents/Resources/fusionfix"))
+        let resources = staged.appendingPathComponent("Contents/Resources", isDirectory: true)
+        try fm.createDirectory(at: resources, withIntermediateDirectories: true)
+        try fm.moveItem(at: fusionData, to: resources.appendingPathComponent("fusionfix", isDirectory: true))
       }
     }.value
     // AppleDouble "._" files (a Builder zip opened with an unzipper other than
