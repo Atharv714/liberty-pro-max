@@ -160,6 +160,10 @@ extern "C" void GtaivCloudSavesStart();  // save_cloud.mm
 extern "C" void GtaivCloudSavesFlush();
 #endif
 
+// Registers the local achievement store with xlive and, on Apple, the
+// toast bitmap with the Metal present. Inert until GTAIV_ACHIEVEMENTS=1.
+extern void GtaivInstallAchievements();
+
 #ifdef GTAIV_PGO_GENERATE
 // An instrumented build (RECOMP_PGO=generate): the counts, written on
 // ExitProcess.
@@ -230,6 +234,9 @@ int main(int argc, char** argv) {
   GtaivTouchStart();
 #endif
 #endif
+  // After the launcher has set GTAIV_ACHIEVEMENTS. enabled() is read when
+  // the game writes, so a start without the launcher stays off.
+  GtaivInstallAchievements();
   if (const char* e = std::getenv("GTAIV_GAME_DIR")) game_dir = e;
   for (int i = 1; i < argc; i++) {
     if (!std::strcmp(argv[i], "--game-dir") && i + 1 < argc) {

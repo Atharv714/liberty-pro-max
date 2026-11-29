@@ -30,11 +30,11 @@ const Fix* Find(NSString* key) {
 
 // The iPad's and iPhone's Extras, in the order shown: off, but the
 // episodes' own radio songs. Spatial Audio is an extra of the Mac's only,
-// on by default.
+// on by default. Local achievements are off until turned on.
 void TestExtras() {
   NSArray<NSString*>* want = @[
     @"Episodes", @"EpisodeRadioOwn", @"TurnIndicators", @"TurnIndicatorsManual", @"RouteIndicators", @"PadIcons",
-    @"PadFeedback", @"PhoneCheats", @"PlayerFullDamage"
+    @"PadFeedback", @"PhoneCheats", @"PlayerFullDamage", @"Achievements"
   ];
   const Fix* spatial = Find(@"SpatialAudio");
   EXPECT(spatial && spatial->extra && spatial->on && !spatial->hidden);
@@ -181,7 +181,10 @@ void TestLauncherLanguage() {
     return got && std::strcmp(got, value) == 0;
   };
   const char* ids[] = {"", "0x0409", "0x040C", "0x0407", "0x0410", "0x0C0A", "0x0419"};
-  EXPECT(LauncherLanguageTitles().count == 7);
+  NSArray<NSString*>* titles = @[
+    @"Same as the system", @"English", @"French", @"German", @"Italian", @"Spanish", @"Russian"
+  ];
+  EXPECT([LauncherLanguageTitles() isEqualToArray:titles]);
   for (NSInteger i = 1; i < 7; ++i) {
     [d setObject:LauncherLanguageCode(i) forKey:kGameLanguageKey];
     ApplyOptions(d);
@@ -303,6 +306,15 @@ void TestEpisodesNote() {
 
 int main() {
   @autoreleasepool {
+    NSUserDefaults* hud = [[NSUserDefaults alloc] initWithSuiteName:@"launcher_options_test.hud"];
+    [hud setVolatileDomain:@{kHudKey:@NO} forName:NSArgumentDomain];
+    setenv("MTL_HUD_ENABLED", "1", 1);
+    ApplyLauncherHud(hud);
+    EXPECT(std::getenv("MTL_HUD_ENABLED") == nullptr);
+    [hud setVolatileDomain:@{kHudKey:@YES} forName:NSArgumentDomain];
+    ApplyLauncherHud(hud);
+    EXPECT(std::getenv("MTL_HUD_ENABLED") && std::string(std::getenv("MTL_HUD_ENABLED")) == "1");
+    [hud removeVolatileDomainForName:NSArgumentDomain];
     TestExtras();
     TestListsApart();
     TestDefaults();

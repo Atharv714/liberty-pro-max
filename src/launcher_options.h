@@ -55,7 +55,7 @@ NSString* const kSystemLanguageKey = @"SystemLanguage";
 // The Mac, iPhone and iPad launchers' explicit choice; absent in older versions.
 NSString* const kGameLanguageKey = @"GameLanguage";
 inline NSArray<NSString*>* LauncherLanguageTitles() {
-  return @[ @"Same as the system", @"English", @"French", @"German", @"Italian", @"Spanish", @"Russian (Русский)" ];
+  return @[ @"Same as the system", @"English", @"French", @"German", @"Italian", @"Spanish", @"Russian" ];
 }
 inline NSString* LauncherLanguageCode(NSInteger index) {
   return @[ @"system", @"en", @"fr", @"de", @"it", @"es", @"ru" ][std::clamp<NSInteger>(index, 0, 6)];
@@ -97,12 +97,36 @@ NSString* const kFastLoadingKey = @"FastLoading";
 NSString* const kFovKey = @"ExtraFieldOfView";  // 0-4: +0, +5, +10, +15, +20 degrees
 NSString* const kStunPunchKey = @"StunPunchAnywhere";
 NSString* const kExecutionsKey = @"ExecutionsAnywhere";
+// GTAIV_ACHIEVEMENT_STYLE. The titles are the launcher's; the keys are the env.
+NSString* const kAchievementStyleKey = @"AchievementStyle";
+inline NSArray<NSString*>* AchievementStyleTitles() {
+  return @[ @"Classic", @"Silver", @"Minimal", @"Glass", @"Gold", @"Crest", @"Card" ];
+}
+inline NSArray<NSString*>* AchievementStyleKeys() {
+  return @[ @"classic", @"silver", @"minimal", @"glass", @"gold", @"crest", @"card" ];
+}
+inline NSInteger AchievementStyleIndex(NSString* key) {
+  const NSUInteger i = [AchievementStyleKeys() indexOfObject:key.lowercaseString ?: @""];
+  return i == NSNotFound ? 0 : NSInteger(i);
+}
+// GTAIV_ACHIEVEMENT_POSITION. Default keeps each style's own corner.
+NSString* const kAchievementPositionKey = @"AchievementPosition";
+inline NSArray<NSString*>* AchievementPositionTitles() {
+  return @[ @"Default", @"Top left", @"Top right", @"Bottom left", @"Bottom right", @"Top centre", @"Bottom centre" ];
+}
+inline NSArray<NSString*>* AchievementPositionKeys() {
+  return @[ @"default", @"top_left", @"top_right", @"bottom_left", @"bottom_right", @"top", @"bottom" ];
+}
+inline NSInteger AchievementPositionIndex(NSString* key) {
+  const NSUInteger i = [AchievementPositionKeys() indexOfObject:key.lowercaseString ?: @""];
+  return i == NSNotFound ? 0 : NSInteger(i);
+}
 
 // Advanced, the community's fixes (community_fixes.cpp, widescreen.cpp):
 // each a checkbox, on unless the player turns it off. Extras, the port's
 // own additions: a tab (Mac) and a section (iPad, iPhone) of their own,
 // off until the player turns them on (but for the episodes' own radio
-// songs, which only matter with the episodes on).
+// songs and Spatial Audio, which are on).
 struct Fix {
   NSString* key;
   const char* env;
@@ -232,6 +256,7 @@ const Fix kFixes[] = {
     {@"SpatialAudio", "GTAIV_SPATIAL_AUDIO", @"Spatial Audio: the game's 5.1 sound around your head, with head tracking on AirPods", true, true},
     {@"PhoneCheats", "GTAIV_PHONE_CHEATS", @"Phone cheats: beta gloves (458-555-0100), beta hair (288-555-0100)", false, true},
     {@"PlayerFullDamage", "GTAIV_PLAYER_FULL_DAMAGE", @"Full damage: the player takes bullet damage ×3, explosion, fire and thrown object damage ×1.5", false, true},
+    {@"Achievements", "GTAIV_ACHIEVEMENTS", @"Achievements (local)", false, true},
 };
 
 // The options that need the extended shaders (Fix::hidden): not shown, as
@@ -364,19 +389,26 @@ NSString* ModsFolder() {
 // The defaults of every option (the player's choices override them).
 void RegisterDefaults(NSUserDefaults* d) {
   NSMutableDictionary* defaults =
-      [NSMutableDictionary dictionaryWithDictionary:@{kHudKey : @YES, kTouchKey : @YES, kSkipIntroKey : @YES, kFastLoadingKey : @YES, kModsKey : @YES, kStunPunchKey : @YES, kExecutionsKey : @YES, kContinueKey : @YES, kSystemLanguageKey : @YES, kMetalFXScaleKey : @1, kTaaSharpeningKey : @2, kAntiAliasingKey : @3}];
+      [NSMutableDictionary dictionaryWithDictionary:@{kHudKey : @YES, kTouchKey : @YES, kSkipIntroKey : @YES, kFastLoadingKey : @YES, kModsKey : @YES, kStunPunchKey : @YES, kExecutionsKey : @YES, kContinueKey : @YES, kSystemLanguageKey : @YES, kMetalFXScaleKey : @1, kTaaSharpeningKey : @2, kAntiAliasingKey : @3, kAchievementStyleKey : @"classic", kAchievementPositionKey : @"default"}];
   for (const Fix& f : kFixes) defaults[f.key] = @(f.on);
   for (const ShaderChoice& sc : kShaderChoices) defaults[sc.key] = @(sc.def);
   [d registerDefaults:defaults];
 }
 
-// The Apple TV's defaults over those (launcher_ios.mm): it has no settings
-// screen yet, so they are what it plays with. 1920x1080 with SMAA, no
+// The Apple TV's defaults over those (launcher_tvos.mm): its settings
+// screen preserves these earlier defaults: 1920x1080 with SMAA, no
 // performance overlay, the graphics menu's settings applied from the start,
 // and the episodes on, as before they were off by default elsewhere: off,
 // nothing there could turn them on. The phone cheats stay off.
 inline NSDictionary* TvDefaults() {
   return @{kAntiAliasingKey : @1, kHudKey : @NO, @"FixDrawDistance" : @YES, @"Episodes" : @YES};
+}
+
+// Apply before cache inspection can create the first Metal device. Opt in
+// only when requested; turning the option off removes our environment flag.
+inline void ApplyLauncherHud(NSUserDefaults* d) {
+  if ([d boolForKey:kHudKey]) setenv("MTL_HUD_ENABLED", "1", 1);
+  else unsetenv("MTL_HUD_ENABLED");
 }
 
 // The ray tracing choice (kRayTracingKey) as the game gets it and the
@@ -447,6 +479,10 @@ void ApplyOptions(NSUserDefaults* d) {
   setenv("GTAIV_STUN_PUNCH", [d boolForKey:kStunPunchKey] ? "1" : "0", 1);
   setenv("GTAIV_EXECUTIONS", [d boolForKey:kExecutionsKey] ? "1" : "0", 1);
   for (const Fix& f : kFixes) setenv(f.env, [d boolForKey:f.key] ? "1" : "0", 1);
+  setenv("GTAIV_ACHIEVEMENT_STYLE",
+         AchievementStyleKeys()[AchievementStyleIndex([d stringForKey:kAchievementStyleKey])].UTF8String, 1);
+  setenv("GTAIV_ACHIEVEMENT_POSITION",
+         AchievementPositionKeys()[AchievementPositionIndex([d stringForKey:kAchievementPositionKey])].UTF8String, 1);
   for (const ShaderChoice& sc : kShaderChoices) {
     const NSInteger v = std::clamp<NSInteger>([d integerForKey:sc.key], 0, NSInteger(sc.items.count) - 1);
     setenv(sc.env, std::to_string(v).c_str(), 1);

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The README's list of fixes and options, from src/launcher_options.h.
+"""The list of fixes and options in docs/fixes-and-options.md, from src/launcher_options.h.
 
   tools/fixes_table.py            prints the list
-  tools/fixes_table.py --readme   rewrites it in README.md, between the
+  tools/fixes_table.py --readme   rewrites it in docs/fixes-and-options.md, between the
                                   <!-- fixes:begin --> and <!-- fixes:end -->
                                   lines
 
@@ -76,11 +76,11 @@ GROUPS = [
 
 
 EXTRAS = ('Extras', "This port's own additions, on the launcher's Extras tab (a section of their own "
-          'on the iPad and iPhone). The Apple TV, with no settings screen, has the episodes on.')
+          'on the iPad and iPhone). The Apple TV enables the episodes by default; its Extras tab can change this.')
 
 
 def table(fixes, choices):
-    """The README's lines: the count, then a table per group. The choices are
+    """The page's lines: the count, then a table per group. The choices are
     not listed: no launcher shows them (FixShown, launcher_mac.mm,
     launcher_ios.mm's kShaders)."""
     out = []
@@ -110,7 +110,7 @@ def table(fixes, choices):
         out += group(*EXTRAS, extras)
     total = len(rows) + len(extras)
     return [f'{total} switches in the launcher (Advanced and Extras tabs; the iPad and iPhone '
-            'have them on their settings screen). Each one is also an environment variable, `GTAIV_` and '
+            'have them on their settings screen, and Apple TV has Fixes and Extras tabs). Each one is also an environment variable, `GTAIV_` and '
             'the name in capitals in `src/launcher_options.h`. The shader choices there, motion blur '
             'among them, are not listed: no launcher shows them, as the extended shaders they belong to '
             'are not finished. The launcher sets them to their defaults too; another value takes effect '
@@ -120,12 +120,12 @@ def table(fixes, choices):
 def main():
     lines = table(*parse(open(os.path.join(here, 'src/launcher_options.h')).read()))
     if '--readme' in sys.argv:
-        path = os.path.join(here, 'README.md')
+        path = os.path.join(here, 'docs/fixes-and-options.md')
         text = open(path).read()
         begin, end = '<!-- fixes:begin -->', '<!-- fixes:end -->'
         a, b = text.index(begin) + len(begin), text.index(end)
         open(path, 'w').write(text[:a] + '\n' + '\n'.join(lines) + '\n' + text[b:])
-        print(f'README.md: {len(lines)} lines of fixes')
+        print(f'docs/fixes-and-options.md: {len(lines)} lines of fixes')
     else:
         print('\n'.join(lines))
 
