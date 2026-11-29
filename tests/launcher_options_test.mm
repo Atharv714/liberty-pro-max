@@ -302,6 +302,25 @@ void TestEpisodesNote() {
   [fm removeItemAtPath:game error:nil];
 }
 
+void TestBloomOwnership() {
+  NSUserDefaults* d = [[NSUserDefaults alloc] initWithSuiteName:@"launcher_options_test.bloom"];
+  RegisterDefaults(d);
+  EXPECT(BloomSelection(d) == 1);
+  [d setVolatileDomain:@{kBloomKey:@NO, kBloomInGameKey:@YES} forName:NSArgumentDomain];
+  EXPECT(BloomSelection(d) == 2);
+  ApplyOptions(d);
+  ApplyBloomOwner(d);
+  EXPECT(std::string(std::getenv("GTAIV_BLOOM") ?: "") == "0");
+  EXPECT(std::string(std::getenv("GTAIV_BLOOM_OWNER") ?: "") == "menu");
+  [d setVolatileDomain:@{kBloomKey:@NO, kBloomInGameKey:@NO} forName:NSArgumentDomain];
+  EXPECT(BloomSelection(d) == 0);
+  ApplyOptions(d);
+  ApplyBloomOwner(d);
+  EXPECT(std::getenv("GTAIV_BLOOM_OWNER") == nullptr);
+  EXPECT(std::string(std::getenv("GTAIV_BLOOM") ?: "") == "0");
+  [d removeVolatileDomainForName:NSArgumentDomain];
+}
+
 }  // namespace
 
 int main() {
@@ -321,6 +340,7 @@ int main() {
     TestClearedOnce();
     TestSharpening();
     TestConsoleGamma();
+    TestBloomOwnership();
     TestEpisodesNote();
     TestTvDefaults();
     TestLauncherLanguage();
