@@ -67,8 +67,8 @@ made for TAA (the traced light is sampled sparsely and TAA averages it).
 With it off the game runs as before. It is new: expect rough edges, and
 tell us what you see.
 
-**Colour filter** (`GTAIV_COLOUR_FILTER`, from the Terminal; no launcher
-switch): the timecycle's colour correction, which tints the whole picture
+**Colour filter** (`GTAIV_COLOUR_FILTER`; on the Mac, **Colour** on the
+launcher's General tab): the timecycle's colour correction, which tints the whole picture
 (the yellow days and evenings, the blue-green nights). `game` keeps the
 game's own, the default without ray tracing. `natural` makes it neutral, the
 default with ray tracing. `cool` takes the tint out and leans the picture a

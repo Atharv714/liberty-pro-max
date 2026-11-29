@@ -164,6 +164,28 @@ void TestConsoleGamma() {
   [d removePersistentDomainForName:@"launcher_options_test.gamma"];
 }
 
+// The colour filter: unset by default (the game's, or natural with ray
+// tracing, the game decides), natural and cool when chosen.
+void TestColourFilter() {
+  NSUserDefaults* d = [[NSUserDefaults alloc] initWithSuiteName:@"launcher_options_test.colour"];
+  [d removePersistentDomainForName:@"launcher_options_test.colour"];
+  RegisterDefaults(d);
+  EXPECT([kColourFilterKey isEqualToString:@"ColourFilter"]);
+  EXPECT([d integerForKey:kColourFilterKey] == 0);
+  const char* want[] = {nullptr, "natural", "cool"};
+  for (NSInteger mode = 0; mode < 3; mode++) {
+    [d setInteger:mode forKey:kColourFilterKey];
+    setenv("GTAIV_COLOUR_FILTER", "stale", 1);
+    ApplyOptions(d);
+    const char* got = std::getenv("GTAIV_COLOUR_FILTER");
+    EXPECT(want[mode] ? got && std::strcmp(got, want[mode]) == 0 : got == nullptr);
+  }
+  [d setInteger:9 forKey:kColourFilterKey];
+  ApplyOptions(d);
+  EXPECT(std::getenv("GTAIV_COLOUR_FILTER") && std::strcmp(std::getenv("GTAIV_COLOUR_FILTER"), "cool") == 0);
+  [d removePersistentDomainForName:@"launcher_options_test.colour"];
+}
+
 bool Has(NSArray* a, NSString* k) { return [a containsObject:k]; }
 
 // Ray tracing: off unless the launcher's choice says otherwise, whatever a
@@ -273,6 +295,7 @@ int main() {
     TestClearedOnce();
     TestSharpening();
     TestConsoleGamma();
+    TestColourFilter();
     TestEpisodesNote();
     TestTvDefaults();
     TestRayTracing();
