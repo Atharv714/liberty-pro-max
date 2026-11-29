@@ -60,7 +60,7 @@ void TestListsApart() {
     ipad += IpadFixShown(f);
   }
   EXPECT(ShownFixCount() == ipad);
-  EXPECT(ipad == advanced - 1);  // the Mac's RunInBackground
+  EXPECT(ipad == advanced - 2);  // the Mac's RunInBackground and BundledFusionFix
   for (NSInteger i = 0; i < ShownFixCount(); i++) EXPECT(!ShownFix(i).extra);
   // Each key once.
   NSMutableSet* keys = [NSMutableSet set];

@@ -295,16 +295,6 @@ void ScanFolder(UpdateFolder& f, const std::filesystem::path& root, const std::s
 
 #if defined(__APPLE__)
 // Present the read-only bundle data as a guest directory for this process.
-struct BundleUpdateMount {
-  std::filesystem::path directory;
-  ~BundleUpdateMount() {
-    if (directory.empty()) return;
-    std::error_code ec;
-    std::filesystem::remove(directory / "update", ec);
-    std::filesystem::remove(directory, ec);
-  }
-};
-
 void ScanBundleUpdate(UpdateFolder& f) {
   if (!OptionOn("GTAIV_FF_BUNDLE", false)) return;
   namespace fs = std::filesystem;
@@ -322,16 +312,18 @@ void ScanBundleUpdate(UpdateFolder& f) {
   const auto drive = fs::path(DataDir()) / "drive_c";
   fs::create_directories(drive, ec);
   if (ec) return;
-  auto mount_path = (drive / ".liberty-fusionfix-XXXXXX").string();
-  if (!mkdtemp(mount_path.data())) return;
-  static BundleUpdateMount mount;
-  mount.directory = mount_path;
-  fs::create_directory_symlink(root, mount.directory / "update", ec);
+  // One folder of a fixed name, its link made again at every start: no
+  // leftovers when the game does not exit cleanly, and a moved app's data
+  // is found at its new place.
+  const auto mount = drive / ".liberty-fusionfix";
+  fs::create_directories(mount, ec);
+  fs::remove(mount / "update", ec);
+  fs::create_directory_symlink(root, mount / "update", ec);
   if (ec) {
     WarnF("gtaiv: could not mount the bundled FusionFix data: %s\n", ec.message().c_str());
     return;
   }
-  ScanFolder(f, root, "C:\\" + mount.directory.filename().string() + "\\update\\");
+  ScanFolder(f, root, "C:\\.liberty-fusionfix\\update\\");
   WarnF("gtaiv: using bundled FusionFix data\n");
 }
 #endif
