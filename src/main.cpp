@@ -76,6 +76,9 @@ void GtaivTouchStart();  // touch_ios.mm
 namespace recomp::gen {
 // update_folder.cpp: FusionFix's files from the game's update folder.
 std::string UpdateFolderRedirect(const std::string& guest_path);
+// language.cpp: with Chinese on, the Japanese font and title screen read
+// from the Chinese files.
+std::string ChineseRedirect(const std::string& guest_path);
 // ff_shaders.cpp: the current viewport's near and far planes.
 bool GtaivDepthPlanes(float* near_plane, float* far_plane);
 // pad_feedback.cpp: a DualSense's triggers freed as the game exits.
@@ -98,7 +101,8 @@ bool GtaivRayOcclusionConsumer(const std::vector<uint32_t>& tokens, recomp::gfx:
 
 namespace {
 std::string ReadRedirect(const std::string& guest_path) {
-  std::string r = GtaivModsRedirect(guest_path);
+  std::string r = recomp::gen::ChineseRedirect(guest_path);
+  if (r.empty()) r = GtaivModsRedirect(guest_path);
   if (r.empty()) r = recomp::gen::UpdateFolderRedirect(guest_path);
   return r;
 }

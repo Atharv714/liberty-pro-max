@@ -36,6 +36,7 @@ inline uint16_t LangIdForLocale(std::string_view code) {
       {'i', 't', 0x0410},  // Italian (Italy)
       {'e', 's', 0x0C0A},  // Spanish (Spain, modern sort: Windows' own for Spain)
       {'r', 'u', 0x0419},  // Russian (Russia)
+      {'z', 'h', 0x0804},  // Chinese (Simplified, PRC)
   };
   for (const Entry& e : kLanguages)
     if (e.a == a && e.b == b) return e.id;
