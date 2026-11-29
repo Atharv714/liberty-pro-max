@@ -174,4 +174,42 @@ void hook_00884121(Ctx& c) {
   c.ecx = (c.ecx & ~0xFFu) | font;
 }
 
+// The loading screen's "Loading - <save name>" (LDNGGAME, 00858D00): at
+// 00858DE6 the game takes the slot's name through 00857A30, which narrows
+// the wide name ([011D03C0 + slot*0x134]) to bytes in [011D5EB8]
+// (008A3730, at most 0x3B characters), and widens it back into the
+// caller's buffer with 00873B40. A Chinese name is glyph numbers above
+// 0xFF, so it lost its high bytes (0x0237 became '7'). The same steps here,
+// but in Chinese the wide name is copied as it is.
+//
+// The stack holds 00857A30's four arguments: slot, "the current slot",
+// where the slot's dword ([011D012C + slot*4]) goes, and the wide buffer
+// 00873B40 then writes to. Both calls' pops (0xC and 8, with one push
+// between) leave esp 0x10 higher.
+void hook_00858DE6(Ctx& c) {
+  uint32_t slot = Rd32(c.esp);
+  const uint32_t current = Rd32(0x00F348E4);
+  if (Rd8(c.esp + 4) && slot != current) slot = current;
+  const uint32_t name = 0x011D03C0u + slot * 0x134u;
+  const uint32_t narrow = 0x011D5EB8u;
+  const uint32_t wide = Rd32(c.esp + 0xC);
+  const bool chinese = AtlasOn();
+  uint32_t n = 0;
+  for (; n < 0x3B; ++n) {
+    const uint16_t ch = Rd16(name + 2 * n);
+    if (ch == 0) break;
+    Wr8(narrow + n, uint8_t(ch));
+  }
+  Wr8(narrow + n, 0);
+  uint32_t out = 0;
+  for (uint32_t i = 0; i < n; ++i) {
+    const uint16_t ch = chinese ? Rd16(name + 2 * i) : Rd8(narrow + i);
+    if (ch == 0) break;
+    Wr16(wide + 2 * out++, ch);
+  }
+  Wr16(wide + 2 * out, 0);
+  Wr32(Rd32(c.esp + 8), Rd32(0x011D012Cu + slot * 4));
+  c.esp += 0x10;
+}
+
 }  // namespace recomp::gen
