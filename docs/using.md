@@ -90,7 +90,8 @@ them from loading.
 
 The game speaks the language your Mac, iPad, iPhone or Apple TV is set to
 (the first of your preferred languages): English, French, German, Italian,
-Spanish or Russian. Any other language gives the game in English, as before.
+Spanish, Russian or Simplified Chinese (with converted files, below). Any other language gives the game in
+English, as before.
 Choose **Language** in the Mac launcher's General tab or the iPad and iPhone
 launchers' Game section. The choices are **Same as the system**, **English**,
 **French**, **German**, **Italian**, **Spanish**, and **Russian**. An explicit
@@ -111,6 +112,18 @@ required Russian files are missing, the game stays in English. The Russian
 text is older than the English: the few lines it lacks (some radio song names,
 messages about downloadable content, one mission's subtitles) show in English.
 Saves are the same in every language.
+
+Simplified Chinese needs converted files in your game folder:
+`common/text/schinese.gxt` and `pc/textures/fonts_sc.wtd` (with the episodes
+on, also `TLAD/common/text/schinese.gxt` and `TBoGT/common/text/schinese.gxt`).
+No release of the game has them. The text uses the Japanese text's form
+(glyph cells, not Unicode) and the atlas is the Japanese font's, grown to
+4096×4096 so that the 3,215 characters the translation needs fit
+(`src/cjk_font.cpp`). The game then runs its own Japanese text path, with its
+reads of `fonts_j.wtd` and `title_offline_ja.wtd` pointed at `fonts_sc.wtd`
+and the English title screen. The stock Japanese files are not touched, and
+without the Chinese files the game stays in English. The larger atlas is only
+used in Chinese, so the Japanese text draws as before.
 
 ## Your own music
 
