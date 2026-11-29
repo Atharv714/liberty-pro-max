@@ -91,25 +91,26 @@ them from loading.
 The game speaks the language your Mac, iPad, iPhone or Apple TV is set to
 (the first of your preferred languages): English, French, German, Italian,
 Spanish or Russian. Any other language gives the game in English, as before.
-To keep the game in English on a system in another language, choose
-**Language: English** on the launcher's General tab (on the iPad and iPhone,
-turn off "Game in the device's language"). On Apple TV, the same switch
-is in the Game tab. The game's own Language option, in its
-menus, is kept in its settings (`SETTINGS.CFG`): a language chosen there wins
-over the system's and the launcher's from then on, until you choose the
-system's language there again (or the game starts with the system set to the
-language you chose, which then counts as the system's again). Russian is in that menu only while the system
-(and the launcher) select it. In German the game hides a few statistics
-entries, as it does in German on Windows; nothing else changes.
+Choose **Language** in the Mac launcher's General tab or the iPad and iPhone
+launchers' Game section. The choices are **Same as the system**, **English**,
+**French**, **German**, **Italian**, **Spanish**, and **Russian**. An explicit
+choice applies at startup, even when the game settings or profile store a
+different language. With **Same as the system**, a language previously chosen
+in the game's own menu can still take precedence. On Apple TV, the Game tab
+offers the **Game in the device's language** switch for the system language or
+English. Russian appears in the game's own language menu when the system or
+launcher selects it. In German, the game hides a few statistics entries, as
+it does on Windows.
 
 Russian needs the Russian files in your game folder: `common/text/russian.gxt`,
 `common/data/fonts_r.dat`, and in `pc/textures` `fonts_r.wtd`,
-`fonts_r_streamed_1.wtd` and `title_offline_ru.wtd` (with the episodes on,
-also their `common/text/russian.gxt` and `title_offline_e1_ru.wtd`,
-`title_offline_e2_ru.wtd`). Steam's install has them. Without them the game
-stays in English. The Russian text is older than the English: the few lines it
-lacks (some radio song names, messages about downloadable content, one
-mission's subtitles) show in English. Saves are the same in every language.
+`fonts_r_streamed_1.wtd` (with the episodes on, also their
+`common/text/russian.gxt`). If a localized title image is missing, the game can
+use its English artwork while keeping the selected text language. If the
+required Russian files are missing, the game stays in English. The Russian
+text is older than the English: the few lines it lacks (some radio song names,
+messages about downloadable content, one mission's subtitles) show in English.
+Saves are the same in every language.
 
 ## Your own music
 
