@@ -46,6 +46,14 @@ inline const char* OutputCurveFor(NSInteger mode) {
   static const char* const kCurves[] = {nullptr, "bt709", "1.2"};
   return kCurves[std::clamp<NSInteger>(mode, 0, 2)];
 }
+// The timecycle's colour filter (colour_filter.h): 0 unset (the game's own,
+// natural with ray tracing), 1 natural, 2 cool; GTAIV_COLOUR_FILTER for each
+// (nullptr: unset).
+NSString* const kColourFilterKey = @"ColourFilter";
+inline const char* ColourFilterFor(NSInteger mode) {
+  static const char* const kFilters[] = {nullptr, "natural", "cool"};
+  return kFilters[std::clamp<NSInteger>(mode, 0, 2)];
+}
 NSString* const kHudKey = @"PerformanceOverlay";
 NSString* const kSkipKey = @"SkipLauncher";
 NSString* const kSkipIntroKey = @"SkipIntro";
@@ -470,6 +478,10 @@ void ApplyOptions(NSUserDefaults* d) {
     setenv("RECOMP_OUTPUT_CURVE", curve, 1);
   else
     unsetenv("RECOMP_OUTPUT_CURVE");
+  if (const char* filter = ColourFilterFor([d integerForKey:kColourFilterKey]))
+    setenv("GTAIV_COLOUR_FILTER", filter, 1);
+  else
+    unsetenv("GTAIV_COLOUR_FILTER");
   setenv("MTL_HUD_ENABLED", [d boolForKey:kHudKey] ? "1" : "0", 1);
   setenv("GTAIV_SKIP_INTRO", [d boolForKey:kSkipIntroKey] ? "1" : "0", 1);
   // Render targets made larger (RECOMP_RT_BOOST): the shadow maps (the
